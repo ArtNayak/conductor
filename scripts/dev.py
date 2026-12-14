@@ -5,12 +5,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PENDING = {"backend": "P1-01", "shell": "P0-04", "openapi": "P1-02", "icons": "P0-08"}
+PENDING = {"backend": "P1-01", "openapi": "P1-02", "icons": "P0-08"}
 
 
 def run(*cmd: str) -> int:
     print("+", " ".join(cmd), flush=True)
-    return subprocess.run(cmd, cwd=ROOT, check=False).returncode  # noqa: S603
+    try:
+        return subprocess.run(cmd, cwd=ROOT, check=False).returncode  # noqa: S603
+    except FileNotFoundError:
+        print(f"{cmd[0]}: not found on PATH")
+        return 127
 
 
 def py(*args: str) -> int:
@@ -23,6 +27,19 @@ def test(extra: list[str]) -> int:
 
 def licences() -> int:
     return run(sys.executable, "scripts/licence_gate.py")
+
+
+def shell() -> int:
+    exe = "conductor.exe" if sys.platform == "win32" else "conductor"
+    steps = [
+        ("cmake", "-S", "shell", "-B", "build/shell", "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Debug"),
+        ("cmake", "--build", "build/shell"),
+        (str(ROOT / "build" / "shell" / exe),),
+    ]
+    for step in steps:
+        if code := run(*step):
+            return code
+    return 0
 
 
 def check() -> int:
@@ -45,12 +62,14 @@ def main(argv: list[str]) -> int:
         return check()
     if cmd == "test":
         return test(extra)
+    if cmd == "shell":
+        return shell()
     if cmd == "licences":
         return licences()
     if cmd in PENDING:
         print(f"{cmd}: not yet implemented ({PENDING[cmd]})")
         return 0
-    print(f"unknown command {cmd!r}; try: check, test, licences, {', '.join(PENDING)}")
+    print(f"unknown command {cmd!r}; try: check, test, licences, shell, {', '.join(PENDING)}")
     return 2
 
 
