@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import Conductor
+import ConductorUi
 
 ApplicationWindow {
     visible: true

@@ -13,7 +13,7 @@ set_source_files_properties(qml/components/Theme.qml PROPERTIES QT_QML_SINGLETON
 
 qt_add_executable(conductor src/main.cpp src/core/AppInfo.h)
 qt_add_qml_module(conductor
-    URI Conductor
+    URI ConductorUi
     QML_FILES qml/App.qml qml/components/Theme.qml
 )
 target_compile_definitions(conductor PRIVATE PROJECT_VERSION="${PROJECT_VERSION}")
