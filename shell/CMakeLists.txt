@@ -24,7 +24,11 @@ set(CONDUCTOR_QT_ALLOWED Core Gui Qml Quick QuickControls2 QuickLayouts QuickSha
     Network WebSockets Svg Concurrent Test)
 get_target_property(_libs conductor LINK_LIBRARIES)
 foreach(_lib IN LISTS _libs)
-    if(_lib MATCHES "^Qt6::(.+)$" AND NOT CMAKE_MATCH_1 IN_LIST CONDUCTOR_QT_ALLOWED)
-        message(FATAL_ERROR "Qt module ${CMAKE_MATCH_1} is not in the ADR-0015 allowlist")
+    if(_lib MATCHES "^Qt6::(.+)$")
+        # qt_add_qml_module links the private part (QmlPrivate) of an allowed module.
+        string(REGEX REPLACE "Private$" "" _module "${CMAKE_MATCH_1}")
+        if(NOT _module IN_LIST CONDUCTOR_QT_ALLOWED)
+            message(FATAL_ERROR "Qt module ${_module} is not in the ADR-0015 allowlist")
+        endif()
     endif()
 endforeach()
