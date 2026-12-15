@@ -39,3 +39,21 @@ jobs:
         run: |
           cmake -S shell -B build/shell -G Ninja -DCMAKE_BUILD_TYPE=Debug
           cmake --build build/shell
+      - name: Qt allowlist rejects a GPL-only module
+        shell: bash
+        run: |
+          cmake -S shell/cmake/tests/allowlist -B build/allow-ok -G Ninja -DMODULE=Core
+          if cmake -S shell/cmake/tests/allowlist -B build/allow-bad -G Ninja -DMODULE=Graphs; then
+            echo "Qt6::Graphs was accepted"; exit 1
+          fi
+      - name: Launch shell headless
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_FATAL_WARNINGS: "1"
+        run: |
+          exe=build/shell/conductor; [ -f "$exe.exe" ] && exe="$exe.exe"
+          "$exe" & pid=$!
+          sleep 5
+          kill -0 $pid || { echo "shell exited early"; exit 1; }
+          kill $pid
