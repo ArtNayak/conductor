@@ -11,7 +11,7 @@ qt_standard_project_setup(REQUIRES 6.8)
 
 set_source_files_properties(qml/components/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
-qt_add_executable(conductor src/main.cpp src/core/AppInfo.h)
+qt_add_executable(conductor src/main.cpp src/core/AppInfo.h resources/resources.qrc)
 qt_add_qml_module(conductor
     URI ConductorUi
     QML_FILES qml/App.qml qml/components/Theme.qml
